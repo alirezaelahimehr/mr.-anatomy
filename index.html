@@ -920,11 +920,11 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   :root[data-theme="light"] .skull-callout { background: #fff; }
 
   #screen-welcome .skel-walk { flex: none; position: relative; align-self: stretch; width: 100%; height: clamp(52px, 9vh, 72px); overflow: hidden; direction: ltr; color: var(--ink); pointer-events: none; }
-  #screen-welcome .skel-actor { position: absolute; top: 0; height: 100%; aspect-ratio: 3 / 5; left: 100%; animation: skelCross 10s linear infinite; }
+  #screen-welcome .skel-actor { position: absolute; top: 0; height: 100%; aspect-ratio: 3 / 5; left: 100%; animation: skelCross 10s linear 1 both; }
   #screen-welcome .skel-actor svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   #screen-welcome .skel-actor .f { fill: currentColor; stroke: none; }
-  #screen-welcome .skel-side { animation: skelSide 10s step-end infinite; }
-  #screen-welcome .skel-front { opacity: 0; animation: skelFront 10s step-end infinite; }
+  #screen-welcome .skel-side { animation: skelSide 10s step-end 1 both; }
+  #screen-welcome .skel-front { opacity: 0; animation: skelFront 10s step-end 1 both; }
   #screen-welcome .skel-side .leg { transform-origin: 30px 58px; animation: skelStep .8s ease-in-out infinite alternate; }
   #screen-welcome .skel-side .arm { transform-origin: 30px 31px; animation: skelStep .8s ease-in-out infinite alternate-reverse; }
   #screen-welcome .skel-side .leg.b, #screen-welcome .skel-side .arm.b { animation-delay: -.8s; opacity: .55; }
@@ -2926,6 +2926,15 @@ window.SPINE_LABELS = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWkAAAYYCAI
   if (location.hash.replace("#", "") === "skull") load();
 })();
 
+</script>
+<script>/* the walking skeleton crosses once, only on first entry */
+(function () {
+  var box = document.querySelector("#screen-welcome .skel-walk");
+  if (!box) return;
+  function done() { box.style.visibility = "hidden"; }   // keeps its space, so nothing jumps
+  box.addEventListener("animationend", function (e) { if (e.animationName === "skelCross") done(); });
+  window.addEventListener("hashchange", done);           // left the first screen: never replay
+})();
 </script>
 </body>
 </html>
