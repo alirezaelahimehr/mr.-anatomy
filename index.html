@@ -364,7 +364,8 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   .foot-stage #footLead { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
   .foot-stage .bone { -webkit-tap-highlight-color: transparent; }
   .foot-callout .audio-ctl button { pointer-events: auto; width: 28px; height: 28px; }
-  .foot-callout { --bc: var(--blue); }
+  .foot-callout { --bc: var(--blue); min-width: min-content; box-sizing: border-box; }
+  .foot-callout .en-row { flex-direction: column; gap: 4px; }
   .foot-callout.left { border-right-color: var(--bc); }
   .foot-callout.right { border-left-color: var(--bc); }
   .foot-callout .callout-sel { color: var(--ink); }
@@ -680,7 +681,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   /* Spine vertebra groups: tap a vertebra -> the whole group is coloured and a label (English, then Persian) appears beside it */
   .vert-ov { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 2; cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; outline: none; }
   .vert-ov.hot { cursor: pointer; }
-  .vert-callout { --vc: var(--blue); left: 0; top: 0; z-index: 6; transform: none !important; max-width: 200px; border-left: 5px solid var(--vc); border-right: 0; text-align: left; }
+  .vert-callout { min-width: min-content; --vc: var(--blue); left: 0; top: 0; z-index: 6; transform: none !important; max-width: 200px; border-left: 5px solid var(--vc); border-right: 0; text-align: left; }
   .vert-callout.on-left { border-left: 0; border-right: 5px solid var(--vc); text-align: right; }
   .vert-callout .en-row { justify-content: flex-start; }
   .vert-callout.on-left .en-row { justify-content: flex-end; }
@@ -2207,12 +2208,19 @@ window.RIB_CLS="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAy0AAAO9CAAAAACqHd
     var fl = Math.min(tl[0], br[0]), fr = Math.max(tl[0], br[0]);
     var onLeft = a[0] < (fl + fr) / 2;
     var lx = onLeft ? fl - 6 : fr + 6;
-    var ch = callout.offsetHeight || 50;
+    callout.classList.remove("left", "right"); callout.classList.add(onLeft ? "left" : "right");
+    callout.style.left = "0px"; callout.style.maxWidth = Math.max(110, (onLeft ? lx : sw - lx) - 4) + "px";
+    var cw = callout.offsetWidth, ch = callout.offsetHeight || 50;
+    lx = onLeft ? Math.max(lx, cw + 2) : Math.min(lx, sw - cw - 2);   // may cover part of the picture, never leaves the screen
     var ly = Math.max(ch / 2 + 2, Math.min(sh - ch / 2 - 2, a[1]));
     callout.classList.remove("left", "right");
     callout.classList.add(onLeft ? "left" : "right");
     callout.style.left = lx + "px"; callout.style.top = ly + "px";
-    callout.style.maxWidth = Math.max(70, (onLeft ? lx : sw - lx) - 4) + "px";
+    var btn = document.getElementById("footDescBtn").getBoundingClientRect();
+    var boxL = sr.left + (onLeft ? lx - cw : lx);
+    if (boxL < btn.right + 6 && boxL + cw > btn.left - 6 && sr.top + ly + ch / 2 > btn.top - 6) {
+      ly = btn.top - 6 - sr.top - ch / 2; callout.style.top = ly + "px";
+    }
     lead.setAttribute("viewBox", "0 0 " + sw + " " + sh);
     lead.innerHTML = "";
     var bc = FOOT_BC[b.grp] || "";
@@ -2711,6 +2719,9 @@ window.SPINE_LABELS = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWkAAAYYCAI
     var top = oy + this.cy[k] * s - ch / 2;
     left = Math.max(M, Math.min(W - M - cw, left));
     top = Math.max(M, Math.min(H - M - ch, top));
+    var btn = document.getElementById("spineDescBtn").getBoundingClientRect();
+    var bx = fr.left + fig.clientLeft + left, by = fr.top + fig.clientTop;
+    if (bx < btn.right + 6 && bx + cw > btn.left - 6 && by + top + ch > btn.top - 6) top = Math.max(M, btn.top - 6 - ch - by);
     call.style.left = left + "px"; call.style.top = top + "px";
   };
 
